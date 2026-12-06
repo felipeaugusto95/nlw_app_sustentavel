@@ -1,4 +1,4 @@
-import { Request, Response} from 'express';
+import { NextFunction, Request, Response } from 'express';
 import knex from '../database/connection';
 
 class PointsController{
@@ -50,7 +50,11 @@ class PointsController{
         return res.json({point: serializedPoint, items});
     }
     
-    async create(req: Request, res: Response){
+    async create(req: Request, res: Response, next: NextFunction){
+        if (!req.file) {
+            return res.status(400).json({ message: 'Image is required' });
+        }
+
         const {
             name,
             email,
@@ -61,10 +65,8 @@ class PointsController{
             uf,
             items
         } = req.body;
-    
-        const trx = await knex.transaction();
-        const point = 
-        {
+
+        const point = {
             image: req.file.filename,
             name,
             email,
@@ -74,29 +76,31 @@ class PointsController{
             city,
             uf
         };
-    
-        const insertedIds = await trx('points').insert(point);
-    
-        const point_id = insertedIds[0];
-    
-        const pointItems = items
-        .split(',')
-        .map((item: string) => Number(item.trim()))
-        .map((item_id: number) => {
-            return {
-                item_id,
-                point_id: point_id
-            };
-        });
-    
-        await trx('point_items').insert(pointItems);
 
-        trx.commit();
+        const itemIds = items
+            .split(',')
+            .map((item: string) => Number(item.trim()));
+
+        let pointId: number;
+        try {
+            pointId = await knex.transaction(async trx => {
+                const [id] = await trx('points').insert(point);
+                const pointItems = itemIds.map((itemId: number) => ({
+                    item_id: itemId,
+                    point_id: id
+                }));
+
+                await trx('point_items').insert(pointItems);
+                return id;
+            });
+        } catch (error) {
+            return next(error);
+        }
 
         return res.json({
-            id: point_id,
+            id: pointId,
             ...point
-        })
+        });
     }
 
 }
