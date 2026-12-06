@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "server": "ts-node-dev --transpileOnly --ignore-watch node_modules src/server.ts",
+    "server": "node --watch --no-strip-types --require ts-node/register/transpile-only src/server.ts",
     "knex:seed": "knex --knexfile knexfile.ts seed:run",
     "knex:migrate": "knex --knexfile knexfile.ts migrate:latest"
   },
@@ -13,21 +13,24 @@
   "license": "ISC",
   "dependencies": {
     "@types/multer": "^1.4.3",
+    "better-sqlite3": "13.2.0",
     "celebrate": "^12.1.1",
     "cors": "^2.8.5",
     "express": "4.22.3",
-    "knex": "^0.21.1",
+    "knex": "3.3.0",
     "morgan": "^1.10.0",
-    "multer": "^1.4.2",
-    "sqlite3": "^4.2.0"
+    "multer": "^1.4.2"
   },
   "devDependencies": {
     "@types/cors": "^2.8.6",
-    "@types/express": "^4.17.6",
+    "@types/express": "^4.17.25",
     "@types/hapi__joi": "^17.1.2",
     "@types/morgan": "^1.9.0",
-    "ts-node": "^8.10.2",
-    "ts-node-dev": "^1.0.0-pre.44",
-    "typescript": "^3.9.3"
+    "@types/node": "^24.0.0",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
